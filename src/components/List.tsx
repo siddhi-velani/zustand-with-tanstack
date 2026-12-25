@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Item } from '../types';
 import { useStore } from '../store/store';
 
@@ -6,9 +7,6 @@ type ListProps = {
 };
 
 function List({ items }: ListProps) {
-  const updateItem = useStore((state) => state.updateItem);
-  const removeItem = useStore((state) => state.removeItem);
-
   if (items.length === 0) {
     return <p className="empty-list">No items yet.</p>;
   }
@@ -16,20 +14,48 @@ function List({ items }: ListProps) {
   return (
     <ul className="item-list">
       {items.map((item) => (
-        <li className="item-row" key={item.id}>
-          <input
-            aria-label={`Update ${item.name}`}
-            onChange={(event) =>
-              updateItem(item.id, { name: event.currentTarget.value })
-            }
-            value={item.name}
-          />
-          <button type="button" onClick={() => removeItem(item.id)}>
-            Remove
-          </button>
-        </li>
+        <ItemRow item={item} key={`${item.id}:${item.name}`} />
       ))}
     </ul>
+  );
+}
+
+function ItemRow({ item }: { item: Item }) {
+  const [name, setName] = useState(item.name);
+  const updateItem = useStore((state) => state.updateItem);
+  const removeItem = useStore((state) => state.removeItem);
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const updatedName = name.trim();
+
+    if (updatedName && updatedName !== item.name) {
+      updateItem(item.id, { name: updatedName });
+    }
+  }
+
+  return (
+    <li>
+      <form className="item-row" onSubmit={handleSubmit}>
+        <input
+          aria-label={`Update ${item.name}`}
+          onChange={(event) => setName(event.currentTarget.value)}
+          value={name}
+        />
+        <button
+          disabled={!name.trim() || name.trim() === item.name}
+          type="submit"
+        >
+          Save
+        </button>
+        <button
+          onClick={() => removeItem(item.id)}
+          type="button"
+        >
+          Remove
+        </button>
+      </form>
+    </li>
   );
 }
 
