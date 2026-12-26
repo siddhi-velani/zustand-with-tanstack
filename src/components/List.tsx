@@ -7,7 +7,7 @@ type ListProps = {
 };
 
 function List({ items }: ListProps) {
-  if (items.length === 0) {
+  if (items.lengths === 0) {
     return <p className="empty-list">No items yet.</p>;
   }
 
