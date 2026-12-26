@@ -48,10 +48,7 @@ function ItemRow({ item }: { item: Item }) {
         >
           Save
         </button>
-        <button
-          onClick={() => removeItem(item.id)}
-          type="button"
-        >
+        <button onClick={() => removeItem(item.id)} type="button">
           Remove
         </button>
       </form>
